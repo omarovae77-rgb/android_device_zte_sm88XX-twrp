@@ -1,74 +1,80 @@
 # TWRP 4.0.0 · ZTE SM88XX
 
-**红魔 11 Pro+（NX809J） / 努比亚 Z80 Ultra 的 TWRP Recovery 设备树**
+## Особенности русской сборки (RU)
+----------------------------------
+** Полная локализация меню дополнительных функций (`gui2`):** переведены на русский язык ранее непереведённые китайские разделы интерфейса — карточка «Доп. функции» на главном экране, меню установки OTA, резервного копирования, восстановления, выбора папок и физических разделов, а также статусы окна выполнения.
+** Чистая вёрстка без обрезки строк:** все русские названия, подсказки, кнопки навигации («Назад», «Выбрать всё», «Снять выделение») и счётчики выбранных элементов скомпилированы напрямую в графическую оболочку `libgui2.so` с корректными отступами.
+----------------------------------
 
-简体中文 | [English](README.en.md)
+**Дерево устройств TWRP Recovery для RedMagic 11 Pro+ (NX809J) / Nubia Z80 Ultra**
 
-本仓库是 ZTE SM88XX（高通 SM8850、`canoe` 平台）的 TWRP 设备树，用于从源码编译 TWRP 4.0.0 的 `recovery` 分区镜像。
-TWRP 源码取自 [TWRP-Test/platform_manifest_twrp_aosp](https://github.com/TWRP-Test/platform_manifest_twrp_aosp)。
+Русский | [English](README.en.md)
 
-## 设备信息
+Этот репозиторий представляет собой дерево устройств TWRP для платформы ZTE SM88XX (Qualcomm SM8850, платформа `canoe`), предназначенное для сборки из исходного кода образа раздела `recovery` для TWRP 4.0.0.  
+Исходный код TWRP взят из [TWRP-Test/platform_manifest_twrp_aosp](https://github.com/TWRP-Test/platform_manifest_twrp_aosp).
 
-| 项目 | 参数 |
+## Информация об устройстве
+
+| Параметр | Значение |
 | --- | --- |
-| 平台 | Qualcomm SM8850（`canoe`，Adreno 840） |
-| 架构 | arm64 / armv8-a，CPU variant `oryon` |
-| 机型 | 红魔 11 Pro+（NX809J）；努比亚 Z80 Ultra 硬件相近 |
-| 屏幕 | 1216 × 2688，`portrait_hdpi`，120Hz |
-| Recovery | TWRP 4.0.0，设备版本号 `KSN` |
-| 分区布局 | super 分区 18907922432 字节，动态分区文件系统 erofs |
-| 加密 | FBE + metadata 解密（fscrypt policy v2） |
-| 内核 | Recovery 镜像**不包含内核**（`BOARD_EXCLUDE_KERNEL_FROM_RECOVERY_IMAGE := true`） |
+| Платформа | Qualcomm SM8850 (`canoe`, Adreno 840) |
+| Архитектура | arm64 / armv8-a, вариант CPU `oryon` |
+| Модели | RedMagic 11 Pro+ (NX809J); аппаратно близкий Nubia Z80 Ultra |
+| Экран | 1216 × 2688, `portrait_hdpi`, 120 Гц |
+| Recovery | TWRP 4.0.0, кодовое имя версии `KSN` |
+| Разметка разделов | Раздел `super` 18 907 922 432 байт, файловая система динамических разделов `erofs` |
+| Шифрование | Расшифровка FBE + metadata (`fscrypt policy v2`) |
+| Ядро | Образ Recovery **не содержит ядра** (`BOARD_EXCLUDE_KERNEL_FROM_RECOVERY_IMAGE := true`) |
 
-## 测试状态
+## Статус тестирования
 
-- **红魔 11 Pro+（NX809J）**：实机测试通过
-- **努比亚 Z80 Ultra**：未测试。两者硬件相近，可以尝试，但风险自负
+- **RedMagic 11 Pro+ (NX809J)**: протестировано на реальном устройстве, работает стабильно
+- **Nubia Z80 Ultra**: автором не тестировалось (аппаратная платформа схожа, использование на свой страх и риск)
 
-## 已验证的功能
+## Проверенные функции
 
-1. 触控
-2. Fastboot（fastbootd）
-3. 电量显示
-4. data 分区解密
-5. TWRP 原生备份与还原
-6. 文件管理器
-7. 一键 Root
-8. 分区备份
-9. 分区还原
-10. 一键进入 9008（EDL）模式
-11. 一键关闭 Magisk 模组（模组装坏了可以用它救回来）
-12. OTA 更新 —— 未测试，手上没有可用的 OTA 包
+1. Сенсорный экран (тачскрин)
+2. Режим Fastboot (`fastbootd`)
+3. Отображение уровня заряда батареи
+4. Расшифровка раздела `data`
+5. Стандартное резервное копирование и восстановление TWRP
+6. Файловый менеджер
+7. Получение Root в один клик
+8. Резервное копирование физических разделов
+9. Восстановление физических разделов
+10. Переход в аварийный режим загрузки 9008 (EDL) в один клик
+11. Отключение всех модулей Magisk в один клик (помогает восстановить загрузку при неудачной установке модуля)
+12. Установка обновлений OTA — не тестировалось из-за отсутствия подходящего OTA-пакета
 
-## 内置功能脚本
+## Встроенные скрипты дополнительных функций
 
-自定义功能都放在 `recovery/root/system/bin/nf/`，进 TWRP 后在终端执行即可：
+Пользовательские утилиты находятся в папке `recovery/root/system/bin/nf/` и доступны как из графического меню, так и из терминала TWRP:
 
-| 脚本 | 用途 |
+| Скрипт | Назначение |
 | --- | --- |
-| `nf_menu.sh` | 文本菜单入口，逐项选择下面的功能 |
-| `nf_backup.sh` | 按分区 `dd` 备份成 `.img`，写完自动做 MD5 回读校验；默认输出到 `/sdcard/TWRP/BF<时间戳>/` |
-| `nf_restore.sh` | 把备份的 `.img` 写回对应分区 |
-| `nf_magisk_install.sh` | 用 Magisk v31.1 修补**当前槽**的 `init_boot` 并写回 |
-| `nf_magisk_off.sh` | 关闭全部 Magisk 模组 |
-| `nf_edl.sh` | 一键切到 9008（EDL）下载模式 |
-| `nf_ota.sh` | 从 OTA 包中按分区提取并刷入（依赖 `payload-dumper-go`） |
-| `nf_selftest.sh` | 一次性自检备份／还原／Magisk 补丁链路 |
+| `nf_menu.sh` | Текстовое меню в терминале для выбора функций |
+| `nf_backup.sh` | Пораздельное копирование через `dd` в `.img` с автоматической проверкой MD5; сохраняет в `/sdcard/TWRP/BF<дата_время>/` |
+| `nf_restore.sh` | Прошивка сохранённых `.img` обратно в соответствующие разделы |
+| `nf_magisk_install.sh` | Патч раздела `init_boot` **активного слота** с помощью Magisk v31.1 и запись обратно |
+| `nf_magisk_off.sh` | Отключение всех активных модулей Magisk |
+| `nf_edl.sh` | Перезагрузка в режим 9008 (EDL) |
+| `nf_ota.sh` | Извлечение и прошивка отдельных физических разделов из OTA-пакета (использует `payload-dumper-go`) |
+| `nf_selftest.sh` | Самопроверка цепочки резервного копирования, восстановления и патча Magisk |
 
-## 使用须知
+## Важные примечания
 
-- **Root 不内置安装包。** `nf_magisk_install.sh` 只负责把 Magisk v31.1 打进 `init_boot`，安装包本身不进 ramdisk（避免体积膨胀）。请先把 `Magisk-v31.1.apk` 放到 `/sdcard/Magisk-v31.1.apk`，脚本会把它复制到内置存储根目录，重启进系统后手动安装即可。
-- **备份是整分区 `dd` 镜像。** 默认落在 `/sdcard/TWRP/`，属于 userdata 所在分区，**格式化 data 会一并清掉**，重要备份请及时拷到电脑。基带、校准类分区（`persist`、`modemst1`、`modemst2`、`fsg` 等）不在默认清单里，需要时自己指定。
-- **OTA 脚本只处理物理分区。** `nf_ota.sh` 按 `/dev/block/by-name` 写裸分区，super 里的逻辑分区（system、product、vendor 等）会被跳过，因此它不能整包刷入完整 OTA，只适合单独补 `boot`、`init_boot`、`vendor_boot`、`dtbo` 这类分区。
-- **镜像不带内核。** 刷入 `recovery` 分区后，启动仍依赖原厂 `boot`／`vendor_boot`，请不要同时改动它们，否则会起不来。
+- **Установочный APK Magisk не вшит в образ.** Скрипт `nf_magisk_install.sh` только пропатчивает `init_boot` с помощью компонентов Magisk v31.1, а сам APK-файл не добавляется в ramdisk во избежание увеличения размера образа. Заранее поместите `Magisk-v31.1.apk` в `/sdcard/Magisk-v31.1.apk`, а после перезагрузки в систему установите приложение вручную.
+- **Резервные копии представляют собой полные образы разделов (`dd`).** По умолчанию они сохраняются в `/sdcard/TWRP/` (на разделе `userdata`), поэтому **форматирование Data удалит все бэкапы** — своевременно копируйте важные резервные копии на ПК. Разделы модема и калибровок (`persist`, `modemst1`, `modemst2`, `fsg` и др.) исключены из списка по умолчанию, при необходимости их нужно указывать отдельно.
+- **Скрипт OTA работает только с физическими разделами.** `nf_ota.sh` записывает образы напрямую в `/dev/block/by-name`, пропуская логические разделы внутри `super` (`system`, `product`, `vendor` и т. д.). Он не предназначен для полной установки целого OTA-пакета, а подходит для точечного обновления разделов вроде `boot`, `init_boot`, `vendor_boot`, `dtbo`.
+- **Образ не содержит ядра.** После прошивки раздела `recovery` загрузка по-прежнему зависит от заводских разделов `boot` и `vendor_boot` — не изменяйте их без необходимости.
 
-## 编译
+## Сборка
 
-### 方式一：GitHub Actions（推荐）
+### Способ 1: GitHub Actions (рекомендуется)
 
-仓库已配置工作流 `TWRP 16 Builder`，在 Actions 页面点 **Run workflow** 即可，默认参数已经适配本设备：
+В репозитории настроен рабочий процесс `TWRP 16 Builder`. Перейдите на вкладку **Actions** и нажмите **Run workflow** — все параметры по умолчанию уже настроены под это устройство:
 
-| 参数 | 默认值 |
+| Параметр | Значение по умолчанию |
 | --- | --- |
 | `TWRP_MANIFEST_URL` | `https://github.com/TWRP-Test/platform_manifest_twrp_aosp` |
 | `TWRP_MANIFEST_BRANCH` | `twrp-16.0` |
@@ -77,11 +83,11 @@ TWRP 源码取自 [TWRP-Test/platform_manifest_twrp_aosp](https://github.com/TWR
 | `LUNCH_TARGET` | `sm88XX-aosp_current-eng` |
 | `BUILD_PARTITION` | `recovery` |
 
-产物：`recovery.img`（工作流会作为 artifact 上传）。
+Результат сборки: `recovery.img` (загружается в раздел Artifacts и Releases).
 
-### 方式二：本地编译
+### Способ 2: Локальная сборка
 
-推荐 Ubuntu 22.04，至少 16 GB 内存、200 GB 磁盘，并装好 `git`、`repo` 与常规编译依赖。
+Рекомендуется Ubuntu 22.04, минимум 16 ГБ ОЗУ, 200 ГБ свободного места на диске, а также установленные `git`, `repo` и стандартные пакеты для сборки Android.
 
 ```bash
 repo init -u https://github.com/TWRP-Test/platform_manifest_twrp_aosp -b twrp-16.0
@@ -94,55 +100,55 @@ lunch twrp_sm88XX-aosp_current-eng
 mka recoveryimage
 ```
 
-输出路径：`out/target/product/sm88XX/recovery.img`
+Путь к готовому файлу: `out/target/product/sm88XX/recovery.img`
 
-## 刷入
+## Установка (прошивка)
 
-> ⚠️ 前提是 bootloader 已解锁。刷错分区可能导致无法开机，请先确认自己手里有可回退的原厂镜像。
+> ⚠️ Требуется разблокированный загрузчик (bootloader). Прошивка в неверный раздел может привести к невозможности загрузки устройства — заранее подготовьте заводские образы для отката.
 
-本设备 TWRP 装在 **`recovery` 分区（B 槽）**，对应的脚本是 `flash_test_twrp_touch_recovery_b.bat`：
+На данном устройстве TWRP устанавливается в **раздел `recovery` (слот B)** с помощью скрипта `flash_test_twrp_touch_recovery_b.bat`:
 
 ```bash
 fastboot flash recovery_b recovery.img
 fastboot reboot recovery
 ```
 
-需要回到原厂状态时，用 `restore_nx809j_slot_b_stock.bat`，它只写 B 槽的这 7 个分区，不动 userdata、metadata、persist、super、modem 和 EFS：
+Для возврата к заводскому состоянию используется скрипт `restore_nx809j_slot_b_stock.bat`, который перезаписывает только 7 разделов слота B, не затрагивая `userdata`, `metadata`, `persist`, `super`, `modem` и `EFS`:
 
-```
+```text
 boot_b  vendor_boot_b  init_boot_b  recovery_b  dtbo_b  vbmeta_b  vbmeta_system_b
 ```
 
-回退前请把 ZTEToolBox 备份出来的 `images` 目录准备好，并确认当前活动槽是 B（脚本会先执行 `fastboot --set-active=b`）。
+Перед откатом подготовьте папку `images` с резервной копией из ZTEToolBox и убедитесь, что активным выбран слот B (скрипт предварительно выполняет `fastboot --set-active=b`).
 
-## 目录结构
+## Структура репозитория
 
-```
-BoardConfig.mk                平台、分区、加密、显示与 TWRP 功能开关
-twrp_sm88XX.mk                产品定义（PRODUCT_NAME := twrp_sm88XX）
+```text
+BoardConfig.mk                Настройки платформы, разделов, шифрования, экрана и флагов TWRP
+twrp_sm88XX.mk                Описание продукта (PRODUCT_NAME := twrp_sm88XX)
 device.mk / AndroidProducts.mk / Android.bp / Android.mk
-libinit/                      平台专属 libinit（libinit_zte_sm88XX）
-recovery/root/system/bin/nf/   进阶功能脚本（备份、还原、Magisk、EDL、OTA）
-recovery/root/lib/firmware/    触控与马达固件
-recovery/root/init.recovery.*  recovery 启动脚本
-prebuilt/                     预编译组件
-.github/workflows/build.yml   CI 编译流程
-*.bat                         刷入与回退脚本
+libinit/                      Платформенная библиотека инициализации (libinit_zte_sm88XX)
+recovery/root/system/bin/nf/   Скрипты дополнительных функций (бэкап, восстановление, Magisk, EDL, OTA)
+recovery/root/lib/firmware/    Прошивки контроллера тачскрина и вибромотора
+recovery/root/init.recovery.*  Скрипты инициализации рекавери
+prebuilt/                     Предкомпилированные компоненты
+.github/workflows/build.yml   Сценарий автоматической сборки CI
+*.bat                         Скрипты прошивки и отката
 ```
 
-## 反馈
+## Обратная связь
 
-Bug 反馈请到酷安联系 **@倚窗听雨潜**。后续大概率只修 bug，不再加新功能。
+По вопросам и сообщениям об ошибках оригинала можно связаться с автором в CoolApk (**@倚窗听雨潜**). Дальнейшая поддержка ограничивается исправлением ошибок без добавления новых функций.
 
-## 致谢
+## Благодарности
 
 - [Team Win Recovery Project](https://twrp.me/)
 - [TWRP-Test/platform_manifest_twrp_aosp](https://github.com/TWRP-Test/platform_manifest_twrp_aosp)
 - SebaUbuntu's TWRP device tree generator
 - OrangeFox Recovery Project
-- 高通开源与努比亚／红魔内核、设备相关贡献者
+- Разработчикам ядра и деревьев устройств Qualcomm и Nubia / RedMagic
 
-## 许可
+## Лицензия
 
 ```
 SPDX-License-Identifier: Apache-2.0
