@@ -628,7 +628,7 @@ jobs:
           };
           static std::vector<nf_menu_item> nf_menu;
           static std::vector<gui2_pages::nf_menu_entry> nf_entries;
-          static const char* nf_page_title = "进阶功能";
+          static const char* nf_page_title = "Доп. функции";
           static std::string nf_running_text;
           static std::string nf_done_text;
           // Which picker is on screen. The top menu is NF_M_NONE.
@@ -687,7 +687,7 @@ jobs:
             options.press_guard_callback = press_cancel_guard_cb;""",
                       """  options.action_event_callback = action_card_event_cb;
             options.press_guard_callback = press_cancel_guard_cb;
-            options.extra_title = "进阶功能";
+            options.extra_title = "Доп. функции";
             options.extra_target = &nf_tools_target;
             options.extra_event_callback = settings_option_event_cb;""",
                   ),
@@ -735,16 +735,16 @@ jobs:
           // What the top page shows when the device has no menu file yet.
           static void nf_load_defaults(void) {
             nf_menu.clear();
-            nf_add("安装 OTA 包", "选 zip / payload.bin，再勾选要写入的分区", "@ota");
-            nf_add("备份分区", "勾选分区，存到 /sdcard/TWRP/BF日期时间", "@backup");
-            nf_add("还原分区", "浏览 /sdcard 任意文件夹，勾选镜像写回", "@restore");
-            nf_add("一键进入 9008", "切到 EDL 下载模式",
+            nf_add("Установка OTA", "Выбор zip / payload.bin и разделов для прошивки", "@ota");
+            nf_add("Резервная копия", "Сохранение выбранных разделов в /sdcard/TWRP/BF", "@backup");
+            nf_add("Восстановление", "Выбор образов из любой папки /sdcard для записи", "@restore");
+            nf_add("Режим 9008 (EDL)", "Перезагрузка в аварийный режим загрузки EDL",
                    "/system/bin/sh /system/bin/nf/nf_gui.sh edl");
-            nf_add("关闭所有 Magisk 模组", "给每个启用中的模组放 disable 标记",
+            nf_add("Отключить модули Magisk", "Создать файл disable для всех активных модулей",
                    "/system/bin/sh /system/bin/nf/nf_gui.sh magisk_off");
-            nf_add("一键 root", "Magisk v31.1 补丁 init_boot 并写回",
+            nf_add("Получить Root", "Патч раздела init_boot через Magisk v31.1",
                    "/system/bin/sh /system/bin/nf/nf_gui.sh magisk_on");
-            nf_add("导出恢复日志", "把 recovery.log 复制到 /sdcard",
+            nf_add("Экспорт лога", "Копировать файл recovery.log в /sdcard",
                    "/system/bin/sh /system/bin/nf/nf_gui.sh log");
           }
 
@@ -895,20 +895,20 @@ jobs:
             nf_mode = NF_M_NONE;
             nf_sel.clear();
             nf_load_config();
-            nf_page_title = "进阶功能";
+            nf_page_title = "Доп. функции";
             nf_show();
           }
 
           static void nf_show_ota_files(void) {
-            nf_page_title = "选择 OTA 包";
+            nf_page_title = "Выбор пакета OTA";
             nf_menu.clear();
-            nf_add("返回", nf_dir.c_str(), "@menu");
-            if (nf_dir != "/sdcard") nf_add("上一级", "回到上一层文件夹", "@up");
+            nf_add("Назад", nf_dir.c_str(), "@menu");
+            if (nf_dir != "/sdcard") nf_add("На уровень вверх", "В родительскую папку", "@up");
             int hits = 0;
             for (const auto& name : nf_scan(nf_dir)) {
               const std::string path = nf_join(nf_dir, name);
               if (nf_is_dir(path)) {
-                nf_adds(name, "文件夹", "@go:" + path);
+                nf_adds(name, "Папка", "@go:" + path);
                 continue;
               }
               if (!nf_is_file(path)) continue;
@@ -917,39 +917,39 @@ jobs:
               ++hits;
             }
             if (hits == 0)
-              nf_add("这个文件夹里没有 zip/bin", "把 OTA 包放进 /sdcard 再来", "@none");
+              nf_add("В этой папке нет файлов zip/bin", "Поместите пакет OTA в /sdcard и повторите", "@none");
             nf_show();
           }
 
           static void nf_show_parts(const char* title, const char* action_command, const std::string& hint) {
             nf_page_title = title;
             nf_menu.clear();
-            nf_add("返回", hint.c_str(), "@menu");
+            nf_add("Назад", hint.c_str(), "@menu");
             nf_load_parts();
             for (const auto& name : nf_list) {
               const std::string mark = nf_selected(name) ? "[✓] " : "[    ] ";
-              nf_adds(mark + name, "物理分区", "@t:" + name);
+              nf_adds(mark + name, "Физический раздел", "@t:" + name);
             }
-            nf_add("全选", "把列出的分区都勾上", "@all");
-            nf_add("清空选择", "取消所有勾选", "@clearsel");
+            nf_add("Выбрать всё", "Отметить все разделы из списка", "@all");
+            nf_add("Снять выделение", "Сбросить все отметки", "@clearsel");
             const std::string count = std::to_string(nf_sel.size());
-            nf_adds(std::string("开始（已选 ") + count + " 项）", hint, action_command);
+            nf_adds(std::string("Начать (выбрано: ") + count + ")", hint, action_command);
             nf_show();
           }
 
           static void nf_show_backup(void) {
-            nf_show_parts("备份分区", "@do_backup", "勾选要备份的分区，完成后打印 md5");
+            nf_show_parts("Резервная копия", "@do_backup", "Выберите разделы для копирования (с проверкой MD5)");
           }
 
           static void nf_show_ota_parts(void) {
-            nf_show_parts("选择要写入的分区", "@do_ota", nf_file);
+            nf_show_parts("Выбор разделов для прошивки", "@do_ota", nf_file);
           }
 
           static void nf_show_restore_dirs(void) {
-            nf_page_title = "选择文件夹";
+            nf_page_title = "Выбор папки";
             nf_menu.clear();
-            nf_add("返回上一页", nf_dir.c_str(), "@menu");
-            if (nf_dir != "/sdcard") nf_add("上一级", "回到上一层文件夹", "@up");
+            nf_add("Назад", nf_dir.c_str(), "@menu");
+            if (nf_dir != "/sdcard") nf_add("На уровень вверх", "В родительскую папку", "@up");
             // 当前文件夹里有多少 .img，决定“用这个文件夹”这一行怎么显示
             std::vector<std::string> imgs;
             for (const auto& name : nf_scan(nf_dir)) {
@@ -957,19 +957,19 @@ jobs:
               if (nf_is_file(path) && nf_ends_with(name, ".img")) imgs.push_back(name);
             }
             const std::string count = std::to_string(imgs.size());
-            nf_adds(std::string("用这个文件夹（") + count + " 个 img）", nf_dir, "@usedir");
+            nf_adds(std::string("Выбрать эту папку (образов: ") + count + ")", nf_dir, "@usedir");
             for (const auto& name : nf_scan(nf_dir)) {
               const std::string path = nf_join(nf_dir, name);
               if (!nf_is_dir(path)) continue;
-              nf_adds(name, "文件夹", "@go:" + path);
+              nf_adds(name, "Папка", "@go:" + path);
             }
             nf_show();
           }
 
           static void nf_show_restore_files(void) {
-            nf_page_title = "选择要还原的分区";
+            nf_page_title = "Выбор разделов для восстановления";
             nf_menu.clear();
-            nf_add("返回文件夹列表", nf_dir.c_str(), "@up");
+            nf_add("К списку папок", nf_dir.c_str(), "@up");
             for (const auto& name : nf_scan(nf_dir)) {
               const std::string path = nf_join(nf_dir, name);
               if (!nf_is_file(path) || !nf_ends_with(name, ".img")) continue;
@@ -977,10 +977,10 @@ jobs:
               const std::string mark = nf_selected(base) ? "[✓] " : "[    ] ";
               nf_adds(mark + base, nf_human(nf_file_size(path)), "@t:" + base);
             }
-            nf_add("全选", "把这里的 img 都勾上", "@all");
-            nf_add("清空选择", "取消所有勾选", "@clearsel");
+            nf_add("Выбрать всё", "Отметить все образы из списка", "@all");
+            nf_add("Снять выделение", "Сбросить все отметки", "@clearsel");
             const std::string count = std::to_string(nf_sel.size());
-            nf_adds(std::string("开始还原（已选 ") + count + " 项）", nf_dir, "@do_restore");
+            nf_adds(std::string("Восстановить (выбрано: ") + count + ")", nf_dir, "@do_restore");
             nf_show();
           }
 
@@ -1031,11 +1031,11 @@ jobs:
             request.title = title.c_str();
             request.summary = detail.c_str();
             request.text = (detail + "\\n\\n" + command).c_str();
-            nf_running_text = "正在执行：" + title;
-            nf_done_text = "执行完成";
+            nf_running_text = "Выполняется: " + title;
+            nf_done_text = "Выполнено";
             request.running = nf_running_text.c_str();
             request.done = nf_done_text.c_str();
-            request.swipe = "滑动开始";
+            request.swipe = "Свайп для запуска";
             request.back = page_at(page_kind::NF_TOOLS);
             request.after = request.back;
             request.tone = gui2_pages::confirm_tone::INFO;
@@ -1047,7 +1047,7 @@ jobs:
             nf_mode = NF_M_NONE;
             nf_sel.clear();
             nf_load_config();
-            nf_page_title = "进阶功能";
+            nf_page_title = "Доп. функции";
             navigate_to(page_kind::NF_TOOLS, nullptr, transition);
           }
 
@@ -1142,30 +1142,30 @@ jobs:
             if (command == "@do_backup") {
               if (nf_sel.empty()) {
                 nf_done_text = "";
-                nf_run_command("备份分区", "还没有勾选分区", "echo 请先勾选至少一个分区");
+                nf_run_command("Резервная копия", "Разделы не выбраны", "echo Сначала выберите хотя бы один раздел");
                 return;
               }
-              nf_run_command("备份分区", "备份 " + std::to_string(nf_sel.size()) + " 个分区",
+              nf_run_command("Резервная копия", "Копирование разделов: " + std::to_string(nf_sel.size()) + "",
                              "/system/bin/sh /system/bin/nf/nf_gui.sh backup " + nf_sel_joined());
               return;
             }
             if (command == "@do_ota") {
               if (nf_file.empty()) return;
               if (nf_sel.empty()) {
-                nf_run_command("安装 OTA 包", "还没有勾选分区", "echo 请先勾选至少一个分区");
+                nf_run_command("Установка OTA", "Разделы не выбраны", "echo Сначала выберите хотя бы один раздел");
                 return;
               }
-              nf_run_command("安装 OTA 包", nf_file,
+              nf_run_command("Установка OTA", nf_file,
                              "/system/bin/sh /system/bin/nf/nf_gui.sh ota \\"" + nf_file + "\\" " +
                                  nf_sel_joined());
               return;
             }
             if (command == "@do_restore") {
               if (nf_sel.empty()) {
-                nf_run_command("还原分区", "还没有勾选镜像", "echo 请先勾选至少一个镜像");
+                nf_run_command("Восстановление", "Образы не выбраны", "echo Сначала выберите хотя бы один образ");
                 return;
               }
-              nf_run_command("还原分区", nf_dir,
+              nf_run_command("Восстановление", nf_dir,
                              "/system/bin/sh /system/bin/nf/nf_gui.sh restore \\"" + nf_dir + "\\" " +
                                  nf_sel_joined());
               return;
@@ -1286,11 +1286,11 @@ jobs:
             request.title = title.c_str();
             request.summary = detail.c_str();
             request.text = (detail + "\\n\\n" + command).c_str();
-            nf_running_text = "正在执行：" + title;
-            nf_done_text = "执行完成";
+            nf_running_text = "Выполняется: " + title;
+            nf_done_text = "Выполнено";
             request.running = nf_running_text.c_str();
             request.done = nf_done_text.c_str();
-            request.swipe = "滑动开始";
+            request.swipe = "Свайп для запуска";
             request.back = page_at(page_kind::NF_TOOLS);
             request.after = request.back;
             request.tone = gui2_pages::confirm_tone::INFO;
@@ -1359,13 +1359,13 @@ jobs:
             }
             std::string text = nf_prog_tail(3000);
             if (nf_prog_log != nullptr)
-              lv_label_set_text(nf_prog_log, text.empty() ? "正在启动..." : text.c_str());
+              lv_label_set_text(nf_prog_log, text.empty() ? "Запуск..." : text.c_str());
             if (nf_prog_box != nullptr) lv_obj_scroll_to_y(nf_prog_box, 32000, LV_ANIM_OFF);
             if (nf_prog_status != nullptr) {
               if (nf_prog_finished)
-                lv_label_set_text(nf_prog_status, nf_prog_rc == 0 ? "执行完成：成功" : "执行完成：失败");
+                lv_label_set_text(nf_prog_status, nf_prog_rc == 0 ? "Выполнено: Успешно" : "Выполнено: Ошибка");
               else
-                lv_label_set_text(nf_prog_status, "正在执行，请稍候...");
+                lv_label_set_text(nf_prog_status, "Выполняется, подождите...");
             }
             if (nf_prog_finished) nf_prog_stop();
           }
@@ -1403,11 +1403,11 @@ jobs:
           }
           
           static void show_nf_progress_page(page_transition transition) {
-            create_page_scaffold(page_kind::NF_PROGRESS, false, "执行中", nf_prog_caption.c_str(), 0,
+            create_page_scaffold(page_kind::NF_PROGRESS, false, "Выполнение", nf_prog_caption.c_str(), 0,
                                  transition);
             if (main_content == nullptr) return;
             nf_prog_status = lv_label_create(main_content);
-            lv_label_set_text(nf_prog_status, "正在执行，请稍候...");
+            lv_label_set_text(nf_prog_status, "Выполняется, подождите...");
             lv_obj_set_style_text_color(nf_prog_status, lv_color_hex(0xFFFFFF), 0);
             lv_obj_t* box = lv_obj_create(main_content);
             nf_prog_box = box;
@@ -1422,7 +1422,7 @@ jobs:
             lv_obj_set_width(nf_prog_log, lv_pct(96));
             lv_label_set_long_mode(nf_prog_log, LV_LABEL_LONG_WRAP);
             lv_obj_set_style_text_color(nf_prog_log, lv_color_hex(0xE6E6E6), 0);
-            lv_label_set_text(nf_prog_log, "正在启动...");
+            lv_label_set_text(nf_prog_log, "Запуск...");
             nf_prog_stop();
             nf_prog_timer = lv_timer_create(nf_prog_tick, 400, nullptr);
           }
@@ -1638,5 +1638,3 @@ jobs:
           tag_name: twrp-${{ github.event.inputs.DEVICE_NAME }}-${{ github.event.inputs.BUILD_PARTITION }}-${{ github.run_id }}
           name: TWRP 4.0.0-16 ${{ github.event.inputs.DEVICE_NAME }} ${{ github.event.inputs.BUILD_PARTITION }} ${{ github.run_id }}
           files: artifacts/*.img
-
-
